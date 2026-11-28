@@ -12,12 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('returns', function (Blueprint $table) {
-            $table->id('id_return');
+            $table->id();
             $table->dateTime('data_devolucao');
             $table->enum('estado', ['Pendente', 'Ativo', 'Devolvido', 'Atrasado'])->default('Pendente');
             $table->timestamps();
             $table->foreignId('rentals_id_rental')->unique()
-                ->constrained('rentals', 'id_rental')
+                ->constrained('rentals')
                 ->onDelete('cascade');
         });
     }

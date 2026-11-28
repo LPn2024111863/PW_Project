@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('equipments', function (Blueprint $table) {
-            $table->id('id_equipment');
+            $table->id();
             $table->string('nome', 45);
             $table->string('descricaoEquipamento', 45);
             $table->boolean('disponivel');
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('fabricante', 45);
             $table->timestamps();
             $table->foreignId('users_id_user')
-                ->constrained('users', 'id_user')
+                ->constrained('users')
                 ->onDelete('cascade');
         });
     }

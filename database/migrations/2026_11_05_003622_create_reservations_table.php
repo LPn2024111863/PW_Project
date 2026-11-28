@@ -12,11 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('reservations', function (Blueprint $table) {
-            $table->id('id_reservation');
+            $table->id();
             $table->dateTime('data_reserva');
             $table->timestamps();
             $table->foreignId('users_id_user')
-                ->constrained('users', 'id_user')
+                ->constrained('users')
                 ->onDelete('cascade');
         });
     }
