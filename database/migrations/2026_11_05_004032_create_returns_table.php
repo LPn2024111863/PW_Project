@@ -14,9 +14,11 @@ return new class extends Migration
         Schema::create('returns', function (Blueprint $table) {
             $table->id('id_return');
             $table->dateTime('data_devolucao');
+            $table->enum('estado', ['Pendente', 'Ativo', 'Devolvido', 'Atrasado'])->default('Pendente');
             $table->timestamps();
-            // FK reservations_id_reservation
-            // FK equipments_id_equipment
+            $table->foreignId('rentals_id_rental')->unique()
+                ->constrained('rentals', 'id_rental')
+                ->onDelete('cascade');
         });
     }
 

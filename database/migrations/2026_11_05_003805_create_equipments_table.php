@@ -15,10 +15,13 @@ return new class extends Migration
             $table->id('id_equipment');
             $table->string('nome', 45);
             $table->string('descricaoEquipamento', 45);
-            $table->binary('disponivel');
+            $table->boolean('disponivel');
             $table->integer('stock');
+            $table->string('fabricante', 45);
             $table->timestamps();
-            // FK users_id_user
+            $table->foreignId('users_id_user')
+                ->constrained('users', 'id_user')
+                ->onDelete('cascade');
         });
     }
 

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->enum('papel', ['Administrador', 'Responsável', 'Cliente'])->default('Cliente');
             $table->string('morada', 45)->nullable();
             $table->integer('nif')->nullable();
+            $table->string('telefone', 20)->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
