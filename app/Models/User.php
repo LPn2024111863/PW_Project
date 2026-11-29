@@ -46,4 +46,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function equipments()
+    {
+        return $this->hasMany(Equipment::class, 'users_id_user');
+    }
+
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class, 'users_id_user');
+    }
 }

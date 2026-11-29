@@ -12,4 +12,9 @@ class EquipmentReturn extends Model
     use HasFactory;
 
     protected $table = 'returns';
+
+    public function rental()
+    {
+        return $this->belongsTo(Rental::class, 'rentals_id_rental');
+    }
 }
