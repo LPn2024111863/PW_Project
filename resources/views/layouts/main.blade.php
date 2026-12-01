@@ -14,11 +14,11 @@
 <body>
 <header>
     <ul class="topnav">
-        <li><a href="/Equipamentos">Equipamentos</a></li>
+        <li><a href="/equipamentos">Equipamentos</a></li>
         <li><a href="/Contactos">Contactos</a></li>
 
         @auth
-            <li><a href="/dashboard">Meus Eventos</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
             <li>
                 <form id="myForm" action="{{ route('logout') }}" method="POST" style="display: none;">
                     @csrf
