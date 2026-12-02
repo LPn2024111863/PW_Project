@@ -20,6 +20,15 @@
             </div>
 
             <div class="mt-4">
+                <x-label for="papel" value="{{ __('Tipo de Utilizador') }}" />
+                <select id="papel" name="papel" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
+                    <option value="Cliente" {{ old('papel') === 'Cliente' ? 'selected' : '' }}>Cliente</option>
+                    <option value="Responsável" {{ old('papel') === 'Responsável' ? 'selected' : '' }}>Responsável</option>
+                    <option value="Administrador" {{ old('papel') === 'Administrador' ? 'selected' : '' }}>Administrador</option>
+                </select>
+            </div>
+
+            <div class="mt-4">
                 <x-label for="password" value="{{ __('Password') }}" />
                 <x-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
             </div>

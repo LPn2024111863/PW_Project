@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Equipment;
+use App\Models\User;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+
+class EquipmentController extends Controller
+{
+    public function index(){
+        $equipements = Equipment::all();
+        return view('equipamentos', ['equipements' => $equipements]);
+    }
+
+    public function show($id){
+        $equipment = Equipment::findOrFail($id);
+
+        return view('show_eq', ['equipement' => $equipment]);
+    }
+
+    public function create()
+    {
+        if (auth()->user()->papel !== 'Responsável') {
+            abort(403, 'Apenas responsáveis podem criar equipamentos.');
+        }
+
+        return view('create_eq');
+    }
+
+    public function store(Request $request){
+        if (auth()->user()->papel !== 'Responsável') {
+            abort(403);
+        }
+
+        $request->validate([
+            'nome' => 'required|string|max:45',
+            'fabricante' => 'required|string|max:45',
+            'descricaoEquipamento' => 'required|string|max:45',
+            'stock' => 'required|integer|min:0',
+        ]);
+
+        $equipement = new Equipment();
+
+        $equipement->nome = $request->nome;
+        $equipement->fabricante = $request->fabricante;
+        $equipement->descricaoEquipamento = $request->descricaoEquipamento;
+        $equipement->stock = $request->stock;
+        $equipement->disponivel = $request->has('disponivel') && $request->stock > 0;
+        $equipement-> users_id_user = auth()->id();
+
+        $equipement->save();
+
+        return redirect('/dashboard')->with('msg', 'Equipamento criado com sucesso!');
+    }
+
+    public function trocarEstado($id){
+        $equipment = Equipment::findOrFail($id);
+
+        if (auth()->user()->papel !== 'Administrador' && $equipment->users_id_user !== auth()->id()) {
+            abort(403, 'Não tens permissão para alterar o estado');
+        }
+
+        if (! $equipment->disponivel && $equipment->stock <= 0) {
+            return redirect()->back()->with('msg', 'Não é possível tornar disponível um equipamento com stock a 0.');
+        }
+
+        $equipment->disponivel = ! $equipment->disponivel;
+        $equipment->save();
+
+        return redirect('/equipamentos/' .  $equipment->id)->with('msg', 'Estado de disponibilidade trocado com sucesso!');
+    }
+
+    public function edit($id)
+    {
+        $equipment = Equipment::findOrFail($id);
+
+        if (auth()->user()->papel !== 'Responsável' || $equipment->users_id_user !== auth()->id()) {
+            abort(403, 'Não tens permissão para editar este equipamento.');
+        }
+
+        return view('edit_eq', ['equipement' => $equipment]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $equipment = Equipment::findOrFail($id);
+
+        if (auth()->user()->papel !== 'Responsável' || $equipment->users_id_user !== auth()->id()) {
+            abort(403);
+        }
+
+        $request->validate([
+            'nome' => 'required|string|max:45',
+            'fabricante' => 'required|string|max:45',
+            'descricaoEquipamento' => 'required|string|max:45',
+            'stock' => 'required|integer|min:0',
+        ]);
+
+        $equipment->nome = $request->nome;
+        $equipment->fabricante = $request->fabricante;
+        $equipment->descricaoEquipamento = $request->descricaoEquipamento;
+        $equipment->stock = $request->stock;
+        $equipment->disponivel = $request->has('disponivel') && $request->stock > 0;
+
+        $equipment->save();
+
+        return redirect('/equipamentos/' . $equipment->id)->with('msg', 'Equipamento atualizado com sucesso!');
+    }
+
+    public function destroy($id){
+        $equipment = Equipment::findOrFail($id);
+
+        if (auth()->user()->papel !== 'Administrador' && $equipment->users_id_user !== auth()->id()) {
+            abort(403, 'Não tens permissão para eliminar este equipamento');
+        }
+
+        try {
+            $equipment->delete();
+            return redirect('/dashboard')->with('msg', 'Equipamento Eliminado!');
+        } catch (QueryException $e) {
+            return redirect('/dashboard')->with('msg', 'Não é possível eliminar: existem alugueres associados a este equipamento.');
+        }
+    }
+
+    public function dashboard(){
+        $user = auth()->user();
+
+        if ($user->papel === 'Administrador') {
+            return view('dashboard', [
+                'equipments' => Equipment::with('user')->get(),
+                'users' => User::all(),
+                'totalUsers' => User::count(),
+                'totalEquipments' => Equipment::count(),
+                'availableEquipments' => Equipment::where('disponivel', true)->count(),
+            ]);
+        }
+
+        if ($user->papel === 'Responsável') {
+            return view('dashboard', [
+                'equipments' => $user->equipments,
+            ]);
+        }
+
+        return view('dashboard', []);
+    }
+}
