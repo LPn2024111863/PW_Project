@@ -21,4 +21,30 @@ class Reservation extends Model
         return $this->hasMany(Rental::class, 'reservations_id_reservation');
     }
 
+    protected function casts(): array
+    {
+        return [
+            'data_reserva' => 'datetime',
+            'concluded' => 'boolean',
+        ];
+    }
+
+    public function refreshConcluded(): void
+    {
+        $rentals = $this->rentals()->with('equipmentReturn')->get();
+
+        $this->concluded = $rentals->isNotEmpty()
+            && $rentals->every(fn ($rental) => $rental->estado() === 'Devolvido');
+        $this->save();
+    }
+
+    public static function activeFor(User $user): ?self
+    {
+        return static::where('users_id_user', $user->id)
+            ->where('concluded', false)
+            ->latest('data_reserva')
+            ->latest('id')
+            ->first();
+    }
+
 }

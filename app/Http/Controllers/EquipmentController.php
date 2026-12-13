@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Equipment;
+use App\Models\EquipmentReturn;
+use App\Models\Rental;
+use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -138,11 +141,33 @@ class EquipmentController extends Controller
         }
 
         if ($user->papel === 'Responsável') {
+            // Alugueres dos equipamentos deste responsável (os ainda não devolvidos primeiro)
+            $rentals = Rental::whereHas('equipment', fn ($q) => $q->where('users_id_user', $user->id))
+                ->with(['equipment', 'reservation.user', 'equipmentReturn'])
+                ->orderBy('dataInicio', 'desc')
+                ->get()
+                ->sortBy(fn ($rental) => $rental->estado() === 'Devolvido' ? 1 : 0)
+                ->values();
+
             return view('dashboard', [
                 'equipments' => $user->equipments,
+                'rentals' => $rentals,
+                'estados' => EquipmentReturn::ESTADOS,
             ]);
         }
 
-        return view('dashboard', []);
+        // Cliente: reserva ativa + reservas anteriores
+        $activeReservation = Reservation::activeFor($user);
+
+        $previousReservations = $user->reservations()
+            ->with(['rentals.equipment', 'rentals.equipmentReturn'])
+            ->when($activeReservation, fn ($q) => $q->where('id', '!=', $activeReservation->id))
+            ->orderBy('data_reserva', 'desc')
+            ->get();
+
+        return view('dashboard', [
+            'activeReservation' => $activeReservation?->load('rentals'),
+            'previousReservations' => $previousReservations,
+        ]);
     }
 }

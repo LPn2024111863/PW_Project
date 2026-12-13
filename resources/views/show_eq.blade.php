@@ -9,7 +9,9 @@
     <p>Disponível: {{ $equipement->disponivel ? 'Sim' : 'Não' }}</p>
     @auth
         @if(auth()->user()->papel === 'Cliente')
-            <a class="button-link">Reservar</a>
+            @if($equipement->disponivel && $equipement->stock > 0)
+                <a href="/equipamentos/{{$equipement->id}}/reservar" class="button-link">Reservar</a>
+            @endif
         @endif
         @if(auth()->user()->papel === 'Responsável' && $equipement->users_id_user === auth()->id())
             <a href="/equipamentos/{{$equipement->id}}/edit" class="button-link">Editar</a>
