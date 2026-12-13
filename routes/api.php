@@ -21,7 +21,6 @@ Route::get('/equipamentos', [EquipmentApiController::class, 'index']);
 Route::get('/equipamentos/{id}', [EquipmentApiController::class, 'show']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/logout', [AuthApiController::class, 'logout']);
     Route::post('/equipamentos', [EquipmentApiController::class, 'store']);
     Route::put('/equipamentos/{id}', [EquipmentApiController::class, 'update']);
     Route::patch('/equipamentos/{id}/estado', [EquipmentApiController::class, 'trocarEstado']);
