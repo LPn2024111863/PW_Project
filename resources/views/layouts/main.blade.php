@@ -19,6 +19,9 @@
 
         @auth
             <li><a href="/dashboard">Dashboard</a></li>
+            @if(auth()->user()->papel === 'Cliente')
+                <li><a href="/reservas/ativa">A Minha Reserva</a></li>
+            @endif
             <li>
                 <form id="myForm" action="{{ route('logout') }}" method="POST" style="display: none;">
                     @csrf
@@ -32,9 +35,13 @@
             <li><a href="/auth/register">Registar</a></li>
         @endguest
     </ul>
+
 </header>
 
 <main>
+    @if(session('msg'))
+        <p class="msg">{{ session('msg') }}</p>
+    @endif
     @yield('content')
 </main>
 

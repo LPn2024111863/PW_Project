@@ -13,6 +13,15 @@ class EquipmentReturn extends Model
 
     protected $table = 'returns';
 
+    public const ESTADOS = ['Pendente', 'Ativo', 'Devolvido', 'Atrasado'];
+
+    protected function casts(): array
+    {
+        return [
+            'data_devolucao' => 'datetime',
+        ];
+    }
+
     public function rental()
     {
         return $this->belongsTo(Rental::class, 'rentals_id_rental');
