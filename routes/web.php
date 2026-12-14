@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\RentalController;
@@ -11,6 +12,19 @@ Route::get('/', function () {
 
 Route::get('/Contactos', function() {
     return view('contactos');
+});
+
+/*CONTACTOS*/
+
+Route::post('/contactos', function (Request $request) {
+    $validated = $request->validate([
+        'nome'     => 'required|string|max:120',
+        'email'    => 'required|email|max:150',
+        'assunto'  => 'required|string|max:50',
+        'mensagem' => 'required|string|max:2000',
+    ]);
+
+    return back()->with('success', '(PROTOTIPO)Mensagem enviada com sucesso!(PROTOTIPO)');
 });
 
 /*EQUIPAMENTOS*/
