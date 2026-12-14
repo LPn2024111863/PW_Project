@@ -1,98 +1,105 @@
 @extends('layouts.main')
 
 @section('content')
-    <h1>A Minha Reserva</h1>
-
-    @if(! $reservation)
-        <p>Não tens nenhuma reserva ativa.</p>
-        <a href="/equipamentos" class="button-link">Ver equipamentos</a>
-    @else
-        <p>Reserva nº {{ $reservation->id }}, feita em {{ $reservation->data_reserva->format('d/m/Y H:i') }}</p>
-
-        <h3>Alugueres</h3>
-        <div class="catalog-grid">
-            @foreach($reservation->rentals as $rental)
-                <div class="equipment-card">
-                    <p><strong>{{ $rental->equipment->nome ?? 'Equipamento removido' }}</strong></p>
-                    <p>Quantidade: {{ $rental->quantidade }}</p>
-                    <p>Início: {{ $rental->dataInicio->format('d/m/Y') }}</p>
-                    <p>Fim: {{ $rental->dataFim->format('d/m/Y') }}</p>
-                    <p>Estado: {{ $rental->equipmentReturn->estado ?? 'Pendente' }}</p>
-                    @if($rental->estado() === 'Atrasado')
-                        <p style="color:red"><strong>Devolução atrasada!</strong></p>
-                    @endif
-
-                    @if($rental->equipmentReturn?->podeSerDevolvido())
-                        <form action="/devolucoes/{{ $rental->equipmentReturn->id }}/devolver" method="POST"
-                              onsubmit="return confirm('Devolver este equipamento?');">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit">Devolver equipamento</button>
-                        </form>
-                    @endif
-
-                    @if($rental->isCancelable())
-                        <form action="/alugueres/{{ $rental->id }}" method="POST"
-                              onsubmit="return confirm('Cancelar este aluguer?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit">Cancelar aluguer</button>
-                        </form>
-                    @endif
-                </div>
-            @endforeach
+    <div class="contact-header">
+        <div>
+            <h1>A Minha Reserva</h1>
+            @if($reservation)
+                <p>Reserva nº <strong>{{ $reservation->id }}</strong> · Feita em {{ $reservation->data_reserva->format('d/m/Y H:i') }}</p>
+            @else
+                <p>Consulte e gira os equipamentos da sua reserva ativa.</p>
+            @endif
         </div>
 
-        <h3>Adicionar aluguer</h3>
-        @include('confirmar_aluguer')
-        @if($equipments->isEmpty())
-            <p>Não existem equipamentos disponíveis de momento.</p>
-        @else
-            <form class="styled-form" action="/alugueres" method="POST">
-                @csrf
-                <div class="form-component">
-                    <label for="equipments_id_equipment">Equipamento:</label>
-                    <select id="equipments_id_equipment" name="equipments_id_equipment" required>
-                        @foreach($equipments as $equipment)
-                            <option value="{{ $equipment->id }}"
-                                {{ old('equipments_id_equipment') == $equipment->id ? 'selected' : '' }}>
-                                {{ $equipment->nome }} ({{ $equipment->stock }} unidade(s))
-                            </option>
-                        @endforeach
-                    </select><br>
-                    @error('equipments_id_equipment') <small style="color:red">{{ $message }}</small> @enderror
-                </div>
+        <div class="equipment-actions" style="margin-top: 0;">
+            <a href="/equipamentos" class="button-link">Ver equipamentos</a>
+            <a href="/dashboard" class="button-link">Voltar ao Dashboard</a>
+        </div>
+    </div>
 
-                <div class="form-component">
-                    <label for="quantidade">Quantidade:</label>
-                    <input type="number" id="quantidade" name="quantidade" value="{{ old('quantidade', 1) }}" min="1" required><br>
-                    @error('quantidade') <small style="color:red">{{ $message }}</small> @enderror
-                </div>
+    @if(session('msg'))
+        <div class="msg" style="margin-bottom: 1.5rem;">
+            {{ session('msg') }}
+        </div>
+    @endif
 
-                <div class="form-component">
-                    <label for="dataInicio">Data de início:</label>
-                    <input type="date" id="dataInicio" name="dataInicio" value="{{ old('dataInicio') }}"
-                           min="{{ now()->toDateString() }}" required><br>
-                    @error('dataInicio') <small style="color:red">{{ $message }}</small> @enderror
-                </div>
+    @if(! $reservation)
+        <div class="contact-form-card">
+            <p style="color: #475569; margin-bottom: 1rem;">Não tens nenhuma reserva ativa.</p>
+            <a href="/equipamentos" class="btn-amber">Explorar equipamentos</a>
+        </div>
+    @else
+        <section style="margin-bottom: 2.5rem;">
+            <h2 class="home-section-title">Alugueres</h2>
 
-                <div class="form-component">
-                    <label for="dataFim">Data de fim:</label>
-                    <input type="date" id="dataFim" name="dataFim" value="{{ old('dataFim') }}"
-                           min="{{ now()->addDay()->toDateString() }}" required><br>
-                    @error('dataFim') <small style="color:red">{{ $message }}</small> @enderror
-                </div>
+            <div class="catalog-grid">
+                @foreach($reservation->rentals as $rental)
+                    @php
+                        $estadoDevolucao = $rental->equipmentReturn->estado ?? 'Pendente';
+                    @endphp
+                    <div class="equipment-card">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+                                <span style="font-size: 0.8rem; color: #64748b;">Aluguer #{{ $rental->id }}</span>
+                                @if($rental->estado() === 'Atrasado')
+                                    <span class="badge-unavailable">Atrasado</span>
+                                @elseif($estadoDevolucao === 'Devolvido')
+                                    <span class="badge-available">Devolvido</span>
+                                @else
+                                    <span class="feature-tag" style="margin-bottom: 0;">{{ $estadoDevolucao }}</span>
+                                @endif
+                            </div>
 
-                <button type="submit">Adicionar à reserva</button>
-            </form>
-        @endif
+                            <h2>{{ $rental->equipment->nome ?? 'Equipamento removido' }}</h2>
+                            <p style="margin-bottom: 0.35rem;"><strong>Quantidade:</strong> {{ $rental->quantidade }}</p>
+                            <p style="margin-bottom: 0.35rem;"><strong>Início:</strong> {{ $rental->dataInicio->format('d/m/Y') }}</p>
+                            <p style="margin-bottom: 0.35rem;"><strong>Fim:</strong> {{ $rental->dataFim->format('d/m/Y') }}</p>
+                            <p style="margin-bottom: 0.75rem;"><strong>Estado:</strong> {{ $estadoDevolucao }}</p>
 
-        <h3>Cancelar reserva</h3>
-        <form action="/reservas/{{ $reservation->id }}" method="POST"
-              onsubmit="return confirm('Cancelar toda a reserva e todos os seus alugueres?');">
-            @csrf
-            @method('DELETE')
-            <button type="submit">Cancelar reserva completa</button>
-        </form>
+                            @if($rental->estado() === 'Atrasado')
+                                <div class="guest-notice" style="background-color: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; color: #991b1b;">
+                                    <strong>Devolução atrasada!</strong>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="equipment-actions" style="margin-top: 0.5rem;">
+                            @if($rental->equipmentReturn?->podeSerDevolvido())
+                                <form action="/devolucoes/{{ $rental->equipmentReturn->id }}/devolver" method="POST"
+                                      onsubmit="return confirm('Devolver este equipamento?');">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn-amber">Devolver equipamento</button>
+                                </form>
+                            @endif
+
+                            @if($rental->isCancelable())
+                                <form action="/alugueres/{{ $rental->id }}" method="POST"
+                                      onsubmit="return confirm('Cancelar este aluguer?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-danger">Cancelar aluguer</button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
+        <section>
+            <h2 class="home-section-title">Cancelar todas as reservas</h2>
+            <div class="contact-form-card">
+                <p style="color: #475569; margin-bottom: 1rem;">
+                    Esta ação cancela a reserva completa e todos os respetivos alugueres canceláveis.
+                </p>
+                <form action="/reservas/{{ $reservation->id }}" method="POST"
+                      onsubmit="return confirm('Cancelar toda a reserva e todos os seus alugueres?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-danger">Cancelar reserva completa</button>
+                </form>
+            </div>
+        </section>
     @endif
 @endsection

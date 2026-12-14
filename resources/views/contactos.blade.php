@@ -4,7 +4,7 @@
     <div class="contact-header">
         <div>
             <h1>Página de Contactos</h1>
-            <p>Orçamentos, aluguer de equipamentos e apoio técnico.</p>
+            <p>Informações e apoio.</p>
         </div>
         <a href="{{ url('/') }}" class="button-link">Voltar</a>
     </div>
