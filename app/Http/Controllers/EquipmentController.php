@@ -136,6 +136,8 @@ class EquipmentController extends Controller
     public function dashboard(){
         $user = auth()->user();
 
+        EquipmentReturn::atualizarAtrasados();
+
         if ($user->papel === 'Administrador') {
             return view('dashboard', [
                 'equipments' => Equipment::with('user')->get(),
@@ -158,7 +160,6 @@ class EquipmentController extends Controller
             return view('dashboard', [
                 'equipments' => $user->equipments,
                 'rentals' => $rentals,
-                'estados' => EquipmentReturn::ESTADOS,
             ]);
         }
 
@@ -171,9 +172,19 @@ class EquipmentController extends Controller
             ->orderBy('data_reserva', 'desc')
             ->get();
 
+        // Devoluções do cliente (os pendentes ainda não foram levantados, por isso não entram)
+        $devolucoes = EquipmentReturn::with('rental.equipment')
+            ->whereHas('rental.reservation', fn ($q) => $q->where('users_id_user', $user->id))
+            ->where('estado', '!=', 'Pendente')
+            ->orderBy('data_devolucao', 'desc')
+            ->get();
+
         return view('dashboard', [
             'activeReservation' => $activeReservation?->load('rentals'),
             'previousReservations' => $previousReservations,
+            'porDevolver' => $devolucoes->whereIn('estado', ['Ativo', 'Atrasado'])->values(),
+            'porConfirmar' => $devolucoes->where('estado', 'Aguarda Confirmação')->values(),
+            'devolvidas' => $devolucoes->where('estado', 'Devolvido')->values(),
         ]);
     }
 }

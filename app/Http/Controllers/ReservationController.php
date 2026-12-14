@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Equipment;
+use App\Models\EquipmentReturn;
 use App\Models\Reservation;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,8 @@ class ReservationController extends Controller
     public function active()
     {
         $this->apenasClientes();
+
+        EquipmentReturn::atualizarAtrasados();
 
         $reservation = Reservation::activeFor(auth()->user());
         $reservation?->load(['rentals.equipment', 'rentals.equipmentReturn']);
