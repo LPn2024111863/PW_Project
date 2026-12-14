@@ -63,10 +63,22 @@
                     @else
                         <img src="{{ asset('images/placeholder-equipamento.jpeg') }}" alt="{{ $equipement->nome }}" class="equipment-img">
                     @endif
-                    <p>ID: {{ $equipement->id }}</p>
-                    <p>Nome: {{ $equipement->nome }}</p>
-                    <p>Descrição: {{ $equipement->descricaoEquipamento }}</p>
-                    <a href="/equipamentos/{{ $equipement->id }}" class="button-link">Ver mais informação</a>
+
+                    <div class="card-body">
+
+                        <h3>{{ $equipement->nome }}</h3>
+                        <div class="card-meta">
+                            <p>{{ $equipement->fabricante }}</p>
+                            @if($equipement->disponivel && $equipement->stock > 0)
+                                <span class="badge-available">Disponível ({{ $equipement->stock }})</span>
+                            @else
+                                <span class="badge-unavailable">Indisponível</span>
+                            @endif
+                        </div>
+                        <p class="card-desc">{{ \Illuminate\Support\Str::limit($equipement->descricaoEquipamento, 95) }}</p>
+
+                        <a href="/equipamentos/{{ $equipement->id }}" class="button-link">Ver mais informação</a>
+                    </div>
                 </div>
             @endforeach
         </div>

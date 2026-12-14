@@ -5,7 +5,7 @@
         <div class="hero-badge">Aluguer de Equipamentos</div>
         <h1>Equipamentos de construção prontos para a sua obra.</h1>
         <p>
-            Consulte o catálogo disponível, faça pedidos de reserva e entre em contacto connosco para orçamentos ou apoio técnico.
+            Consulte o catálogo disponível, faça pedidos de reserva e entre em contacto connosco.
         </p>
 
         <div class="hero-actions">
@@ -24,7 +24,7 @@
             </div>
             <div class="hero-stat">
                 <strong>Apoio</strong>
-                <span>Contacto direto para orçamentos</span>
+                <span>Contacto direto</span>
             </div>
         </div>
     </section>
