@@ -10,8 +10,15 @@ use Illuminate\Http\Request;
 
 class ReservationApiController extends Controller
 {
-    public function index(){
-        $reservations = Reservation::all();
+
+
+    public function index(Request $request){
+        $user = $request->user();
+        if ($user->papel !== 'Administrador') {
+            $reservations = $user->reservations;
+        } else {
+            $reservations = Reservation::all();
+        }
         return response()->json($reservations, 200);
     }
 

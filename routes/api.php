@@ -27,9 +27,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/equipamentos/{id}/estado', [EquipmentApiController::class, 'trocarEstado']);
     Route::delete('/equipamentos/{id}', [EquipmentApiController::class, 'destroy']);
 
+    Route::get('/reservas', [ReservationApiController::class, 'index']);
     Route::get('/reservas/ativa', [ReservationApiController::class, 'active']);
     Route::get('/reservas/{id}', [ReservationApiController::class, 'show'])->whereNumber('id');
     Route::delete('/reservas/{id}', [ReservationApiController::class, 'destroy']);
+
+    Route::get('/equipamentos/{id}/reservar', [RentalApiController::class, 'create'])->whereNumber('id');
+    Route::post('/alugueres', [RentalApiController::class, 'store']);
+    Route::delete('/alugueres/{id}', [RentalApiController::class, 'destroy'])->whereNumber('id');
+    Route::patch('/alugueres/{id}/estado', [RentalApiController::class, 'updateState'])->whereNumber('id');
 });
 
 
