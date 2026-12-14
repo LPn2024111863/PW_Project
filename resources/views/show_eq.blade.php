@@ -3,15 +3,11 @@
 @section('content')
 
     <h1>Equipamento</h1>
-    @if($equipement->imagem)
-        <img src="{{ Storage::url($equipement->imagem) }}" alt="{{ $equipement->nome }}" class="equipment-img">
-    @else
-        <img src="{{ asset('images/placeholder-equipamento.jpeg') }}" alt="{{ $equipement->nome }}" class="equipment-img">
-    @endif
     <p>ID: {{$equipement->id}}</p>
     <p>Nome: {{$equipement->nome}}</p>
     <p>Descrição: {{$equipement->descricaoEquipamento}}</p>
     <p>Disponível: {{ $equipement->disponivel ? 'Sim' : 'Não' }}</p>
+    <p>Unidades: {{ $equipement->stock }} no total, {{ $equipement->stockDisponivelAgora() }} livre(s) neste momento</p>
     @auth
         @if(auth()->user()->papel === 'Cliente')
             @if($equipement->disponivel && $equipement->stock > 0)

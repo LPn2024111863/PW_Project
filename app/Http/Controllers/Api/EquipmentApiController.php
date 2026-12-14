@@ -80,6 +80,13 @@ class EquipmentApiController extends Controller
             $equipment->descricaoEquipamento = $validated['descricaoEquipamento'];
         }
         if (array_key_exists('stock', $validated)) {
+            // O stock é o total de unidades, por isso não pode ficar abaixo das que estão com clientes
+            $ocupado = $equipment->stockOcupado();
+            if ($validated['stock'] < $ocupado) {
+                return response()->json([
+                    'message' => 'O stock não pode ser inferior a ' . $ocupado . ', o número de unidades que estão com clientes.',
+                ], 422);
+            }
             $equipment->stock = $validated['stock'];
         }
 

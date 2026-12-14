@@ -7,7 +7,7 @@
     <div class="equipment-card">
         <p><strong>{{ $equipement->nome }}</strong> ({{ $equipement->fabricante }})</p>
         <p>Descrição: {{ $equipement->descricaoEquipamento }}</p>
-        <p>Stock disponível: {{ $equipement->stock }}</p>
+        <p>Unidades: {{ $equipement->stock }} no total, {{ $equipement->stockDisponivelAgora() }} livre(s) neste momento</p>
     </div>
 
     @if($reservation)
@@ -16,6 +16,8 @@
     @else
         <p>Será criada uma nova reserva com este aluguer.</p>
     @endif
+
+    @include('confirmar_aluguer')
 
     <form class="styled-form" action="/alugueres" method="POST">
         @csrf

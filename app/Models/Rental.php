@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
 class Rental extends Model
 {
@@ -37,39 +38,18 @@ class Rental extends Model
     }
 
 
-    public function restoreStock(): void
+    // O equipamento está fisicamente com o cliente (já foi levantado e ainda não foi confirmada a devolução)
+    public function ocupaEquipamento(): bool
     {
-        $equipment = Equipment::lockForUpdate()->find($this->equipments_id_equipment);
-
-        if (! $equipment) {
-            return;
-        }
-
-        // Se o equipamento ficou indisponível por falta de stock, volta a ficar disponível
-        if ($equipment->stock <= 0) {
-            $equipment->disponivel = true;
-        }
-
-        $equipment->stock += $this->quantidade;
-        $equipment->save();
+        return in_array($this->estado(), EquipmentReturn::ESTADOS_OCUPADO);
     }
 
-
-    public function takeStock(): bool
+    // Último dia em que o aluguer ocupa o equipamento: um aluguer por devolver ocupa-o pelo menos até hoje
+    public function fimEfetivo(): Carbon
     {
-        $equipment = Equipment::lockForUpdate()->find($this->equipments_id_equipment);
+        $fim = $this->dataFim->copy()->startOfDay();
 
-        if (! $equipment || $equipment->stock < $this->quantidade) {
-            return false;
-        }
-
-        $equipment->stock -= $this->quantidade;
-        if ($equipment->stock <= 0) {
-            $equipment->disponivel = false;
-        }
-        $equipment->save();
-
-        return true;
+        return $this->ocupaEquipamento() && $fim->lt(today()) ? today() : $fim;
     }
 
     public function estado(): string

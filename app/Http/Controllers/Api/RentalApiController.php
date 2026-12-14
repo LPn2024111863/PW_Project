@@ -51,6 +51,7 @@ class RentalApiController extends Controller
             'quantidade' => 'required|integer|min:1',
             'dataInicio' => 'required|date|after_or_equal:today',
             'dataFim' => 'required|date|after:dataInicio',
+            'confirmar' => 'sometimes|boolean',
         ]);
 
         $user = $request->user();
@@ -63,8 +64,24 @@ class RentalApiController extends Controller
                 return ['erro' => 'Este equipamento não está disponível para reserva.'];
             }
 
-            if ($request->quantidade > $equipment->stock) {
-                return ['erro' => 'Quantidade indisponível. Stock atual: ' . $equipment->stock . '.'];
+            // Unidades livres no dia mais ocupado do período pedido
+            $disponivel = $equipment->stockDisponivelEntre($request->dataInicio, $request->dataFim);
+
+            if ($disponivel <= 0) {
+                return ['erro' => 'Este equipamento já está todo reservado nesse período. Escolhe outras datas.'];
+            }
+
+            if ($request->quantidade > $disponivel) {
+                return ['erro' => 'Só há ' . $disponivel . ' unidade(s) disponível(is) nesse período.'];
+            }
+
+            // Se já há reservas nesse período, o cliente tem de confirmar depois de ver o stock que sobra
+            if ($equipment->alugueresNoPeriodo($request->dataInicio, $request->dataFim)->isNotEmpty()
+                && ! $request->boolean('confirmar')) {
+                return ['confirmar' => [
+                    'stock_disponivel' => $disponivel,
+                    'stock_total' => $equipment->stock,
+                ]];
             }
 
             $reservation = Reservation::activeFor($user);
@@ -92,12 +109,6 @@ class RentalApiController extends Controller
             $return->rentals_id_rental = $rental->id;
             $return->save();
 
-            $equipment->stock -= $request->quantidade;
-            if ($equipment->stock <= 0) {
-                $equipment->disponivel = false;
-            }
-            $equipment->save();
-
             return ['rental' => $rental];
         });
 
@@ -105,6 +116,18 @@ class RentalApiController extends Controller
             return response()->json([
                 'message' => $resultado['erro'],
             ], 422);
+        }
+
+        // Nada foi criado: o cliente tem de repetir o pedido com "confirmar": true
+        if (isset($resultado['confirmar'])) {
+            return response()->json([
+                'message' => 'Já existem reservas deste equipamento nesse período. Ficam disponíveis '
+                    . $resultado['confirmar']['stock_disponivel'] . ' de ' . $resultado['confirmar']['stock_total']
+                    . ' unidade(s). Repete o pedido com "confirmar": true para reservar.',
+                'requer_confirmacao' => true,
+                'stock_disponivel' => $resultado['confirmar']['stock_disponivel'],
+                'stock_total' => $resultado['confirmar']['stock_total'],
+            ], 409);
         }
 
         return response()->json([
@@ -143,7 +166,7 @@ class RentalApiController extends Controller
         }
 
         $reservaEliminada = DB::transaction(function () use ($rental, $reservation) {
-            $rental->restoreStock();
+            // O equipamento ainda não foi levantado, por isso não há stock a repor: o período fica livre
             $rental->delete(); // a devolução associada é eliminada em cascata
 
             if ($reservation->rentals()->count() === 0) {
@@ -192,19 +215,28 @@ class RentalApiController extends Controller
         }
 
         $erro = DB::transaction(function () use ($rental, $antigo, $novo) {
+            // O equipamento só fica ocupado quando é levantado, por isso tem de haver unidades livres agora
+            $passaAOcupar = ! in_array($antigo, EquipmentReturn::ESTADOS_OCUPADO)
+                && in_array($novo, EquipmentReturn::ESTADOS_OCUPADO);
+
+            if ($passaAOcupar) {
+                $equipment = Equipment::lockForUpdate()->findOrFail($rental->equipments_id_equipment);
+                $livres = $equipment->stockDisponivelAgora();
+
+                if ($rental->quantidade > $livres) {
+                    return 'Só há ' . $livres . ' unidade(s) livre(s) neste momento. As restantes ainda não foram devolvidas.';
+                }
+            }
+
             $return = $rental->equipmentReturn ?? new EquipmentReturn();
             $return->rentals_id_rental = $rental->id;
             $return->data_devolucao = $return->data_devolucao ?? $rental->dataFim;
 
             if ($novo === 'Devolvido') {
-                // O equipamento voltou: repõe o stock e regista a data real de devolução
-                $rental->restoreStock();
+                // O equipamento voltou: regista a data real de devolução
                 $return->data_devolucao = now();
             } elseif ($antigo === 'Devolvido') {
                 // Devolução anulada: o equipamento volta a estar fora
-                if (! $rental->takeStock()) {
-                    return 'Não há stock suficiente para anular a devolução deste aluguer.';
-                }
                 $return->data_devolucao = $rental->dataFim;
             }
 

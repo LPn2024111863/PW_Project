@@ -9,7 +9,6 @@ use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class EquipmentController extends Controller
 {
@@ -33,27 +32,30 @@ class EquipmentController extends Controller
         return view('create_eq');
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'nome' => 'required|string|max:255',
-            'fabricante' => 'required|string|max:255',
-            'descricaoEquipamento' => 'required|string',
-            'imagem' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'stock' => 'required|integer|min:0',
-            'disponivel' => 'nullable|boolean',
-        ]);
-
-        if ($request->hasFile('imagem')) {
-            // Guarda em storage/app/public/equipamentos/... e devolve o caminho relativo
-            $validated['imagem'] = $request->file('imagem')->store('equipamentos', 'public');
+    public function store(Request $request){
+        if (auth()->user()->papel !== 'Responsável') {
+            abort(403);
         }
 
-        $validated['disponivel'] = $request->boolean('disponivel');
+        $request->validate([
+            'nome' => 'required|string|max:45',
+            'fabricante' => 'required|string|max:45',
+            'descricaoEquipamento' => 'required|string|max:45',
+            'stock' => 'required|integer|min:0',
+        ]);
 
-        Equipment::create($validated);
+        $equipement = new Equipment();
 
-        return redirect('/equipamentos')->with('success', 'Equipamento criado com sucesso.');
+        $equipement->nome = $request->nome;
+        $equipement->fabricante = $request->fabricante;
+        $equipement->descricaoEquipamento = $request->descricaoEquipamento;
+        $equipement->stock = $request->stock;
+        $equipement->disponivel = $request->has('disponivel') && $request->stock > 0;
+        $equipement-> users_id_user = auth()->id();
+
+        $equipement->save();
+
+        return redirect('/dashboard')->with('msg', 'Equipamento criado com sucesso!');
     }
 
     public function trocarEstado($id){
@@ -86,32 +88,35 @@ class EquipmentController extends Controller
 
     public function update(Request $request, $id)
     {
-        $equipement = Equipment::findOrFail($id);
+        $equipment = Equipment::findOrFail($id);
 
-        $validated = $request->validate([
-            'nome' => 'required|string|max:255',
-            'fabricante' => 'required|string|max:255',
-            'descricaoEquipamento' => 'required|string',
-            'imagem' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'stock' => 'required|integer|min:0',
-            'disponivel' => 'nullable|boolean',
-        ]);
-
-        if ($request->hasFile('imagem')) {
-            if ($equipement->imagem) {
-                Storage::disk('public')->delete($equipement->imagem);
-            }
-
-            $validated['imagem'] = $request->file('imagem')->store('equipamentos', 'public');
-        } else {
-            unset($validated['imagem']);
+        if (auth()->user()->papel !== 'Responsável' || $equipment->users_id_user !== auth()->id()) {
+            abort(403);
         }
 
-        $validated['disponivel'] = $request->boolean('disponivel');
+        $request->validate([
+            'nome' => 'required|string|max:45',
+            'fabricante' => 'required|string|max:45',
+            'descricaoEquipamento' => 'required|string|max:45',
+            'stock' => 'required|integer|min:0',
+        ]);
 
-        $equipement->update($validated);
+        // O stock é o total de unidades, por isso não pode ficar abaixo das que estão com clientes
+        $ocupado = $equipment->stockOcupado();
+        if ($request->stock < $ocupado) {
+            return redirect()->back()->withInput()
+                ->with('msg', 'O stock não pode ser inferior a ' . $ocupado . ', o número de unidades que estão com clientes.');
+        }
 
-        return redirect('/equipamentos/' . $equipement->id)->with('success', 'Equipamento atualizado com sucesso.');
+        $equipment->nome = $request->nome;
+        $equipment->fabricante = $request->fabricante;
+        $equipment->descricaoEquipamento = $request->descricaoEquipamento;
+        $equipment->stock = $request->stock;
+        $equipment->disponivel = $request->has('disponivel') && $request->stock > 0;
+
+        $equipment->save();
+
+        return redirect('/equipamentos/' . $equipment->id)->with('msg', 'Equipamento atualizado com sucesso!');
     }
 
     public function destroy($id){
@@ -119,10 +124,6 @@ class EquipmentController extends Controller
 
         if (auth()->user()->papel !== 'Administrador' && $equipment->users_id_user !== auth()->id()) {
             abort(403, 'Não tens permissão para eliminar este equipamento');
-        }
-
-        if ($equipment->imagem) {
-            Storage::disk('public')->delete($equipment->imagem);
         }
 
         try {

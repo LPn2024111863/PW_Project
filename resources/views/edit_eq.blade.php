@@ -4,7 +4,7 @@
     <h1>Formulário de Edição de Equipamentos</h1>
     <a href="/dashboard">Voltar ao Dashboard</a>
 
-    <form class="styled-form" action="/equipamentos/{{ $equipement->id }}" method="POST" enctype="multipart/form-data">
+    <form class="styled-form" action="/equipamentos/{{ $equipement->id }}" method="POST">
         @csrf
         @method('PUT')
 
@@ -27,20 +27,7 @@
         </div>
 
         <div class="form-component">
-            <p>Imagem atual:</p>
-            @if($equipement->imagem)
-                <img src="{{ Storage::url($equipement->imagem) }}" alt="{{ $equipement->nome }}" class="equipment-img">
-            @else
-                <img src="{{ asset('images/placeholder-equipamento.jpeg') }}" alt="{{ $equipement->nome }}" class="equipment-img">
-            @endif
-
-            <label for="imagem">Nova Imagem do Equipamento (opcional):</label>
-            <input type="file" id="imagem" name="imagem" accept="image/jpeg,image/png,image/webp"><br>
-            @error('imagem') <small style="color:red">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="form-component">
-            <label for="stock">Stock Disponível do Equipamento:</label>
+            <label for="stock">Stock Total do Equipamento (unidades):</label>
             <input type="number" id="stock" name="stock" value="{{ old('stock', $equipement->stock) }}" min="0" required><br>
             @error('stock') <small style="color:red">{{ $message }}</small> @enderror
         </div>

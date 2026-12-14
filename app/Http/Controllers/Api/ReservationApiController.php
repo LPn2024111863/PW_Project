@@ -93,10 +93,6 @@ class ReservationApiController extends Controller
         }
 
         DB::transaction(function () use ($reservation) {
-            foreach ($reservation->rentals as $rental) {
-                $rental->restoreStock();
-            }
-
             // Alugueres e devoluções são eliminados em cascata
             $reservation->delete();
         });

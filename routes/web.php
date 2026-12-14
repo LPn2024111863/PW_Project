@@ -51,7 +51,8 @@ Route::middleware([
     /*RESERVAS E ALUGUERES (CLIENTES)*/
     Route::get('/equipamentos/{id}/reservar', [RentalController::class, 'create']);
     Route::post('/alugueres', [RentalController::class, 'store']);
-    Route::delete('/alugueres/{id}', [RentalController::class, 'destroy']);    Route::patch('/alugueres/{id}/estado', [RentalController::class, 'updateState']);
+    Route::delete('/alugueres/{id}', [RentalController::class, 'destroy']);
+    Route::patch('/alugueres/{id}/estado', [RentalController::class, 'updateState']);
     Route::get('/reservas/ativa', [ReservationController::class, 'active']);
     Route::get('/reservas/{id}', [ReservationController::class, 'show'])->whereNumber('id');
     Route::delete('/reservas/{id}', [ReservationController::class, 'destroy']);

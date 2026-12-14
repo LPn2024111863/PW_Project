@@ -54,16 +54,14 @@ class EquipmentReturnController extends Controller
         }
 
         $erro = DB::transaction(function () use ($id) {
-            // Bloqueia a devolução para o stock não ser reposto duas vezes
+            // Bloqueia a devolução para não ser confirmada duas vezes
             $return = EquipmentReturn::with(['rental.reservation'])->lockForUpdate()->findOrFail($id);
 
             if ($return->estado !== 'Aguarda Confirmação') {
                 return 'Esta devolução não está a aguardar confirmação.';
             }
 
-            // O equipamento voltou: repõe o stock
-            $return->rental->restoreStock();
-
+            // O equipamento voltou: deixa de contar como ocupado
             $return->estado = 'Devolvido';
             $return->save();
 

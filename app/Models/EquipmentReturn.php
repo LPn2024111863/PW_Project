@@ -15,6 +15,9 @@ class EquipmentReturn extends Model
 
     public const ESTADOS = ['Pendente', 'Ativo', 'Atrasado', 'Aguarda Confirmação', 'Devolvido'];
 
+    // Estados em que o equipamento está com o cliente e conta como ocupado
+    public const ESTADOS_OCUPADO = ['Ativo', 'Atrasado', 'Aguarda Confirmação'];
+
     protected function casts(): array
     {
         return [

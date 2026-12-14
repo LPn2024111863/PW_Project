@@ -4,7 +4,7 @@
     <h1>Formulário de Criação de Equipamentos</h1>
     <a href="/dashboard">Voltar ao Dashboard</a>
 
-    <form class="styled-form" action="/equipamentos" method="POST" enctype="multipart/form-data">
+    <form class="styled-form" action="/equipamentos" method="POST">
         @csrf
         <div class="form-component">
             <label for="nome">Nome do Equipamento:</label>
@@ -25,13 +25,7 @@
         </div>
 
         <div class="form-component">
-            <label for="imagem">Imagem do Equipamento:</label>
-            <input type="file" id="imagem" name="imagem" accept="image/jpeg,image/png,image/webp"><br>
-            @error('imagem') <small style="color:red">{{ $message }}</small> @enderror
-        </div>
-
-        <div class="form-component">
-            <label for="stock">Stock Disponível do Equipamento:</label>
+            <label for="stock">Stock Total do Equipamento (unidades):</label>
             <input type="number" id="stock" name="stock" value="{{ old('stock', 1) }}" min="0" required><br>
             @error('stock') <small style="color:red">{{ $message }}</small> @enderror
         </div>

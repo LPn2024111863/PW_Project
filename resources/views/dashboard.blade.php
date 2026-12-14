@@ -15,11 +15,6 @@
             <div class="catalog-grid">
                 @foreach($equipments as $equipement)
                     <div class="equipment-card">
-                        @if($equipement->imagem)
-                            <img src="{{ Storage::url($equipement->imagem) }}" alt="{{ $equipement->nome }}" class="equipment-img">
-                        @else
-                            <img src="{{ asset('images/placeholder-equipamento.jpeg') }}" alt="{{ $equipement->nome }}" class="equipment-img">
-                        @endif
                         <p>ID: {{$equipement->id}}</p>
                         <p>Nome: {{$equipement->nome}}</p>
                         <p>Descrição: {{$equipement->descricaoEquipamento}}</p>
@@ -54,7 +49,7 @@
                                 <button type="submit">Ativar (equipamento levantado)</button>
                             </form>
                             <form action="/alugueres/{{ $rental->id }}" method="POST"
-                                  onsubmit="return confirm('Recusar este aluguer? O stock volta ao equipamento.');">
+                                  onsubmit="return confirm('Recusar este aluguer? O período fica livre para outras reservas.');">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit">Recusar aluguer</button>
@@ -115,7 +110,7 @@
                     <div class="equipment-card">
                         <p><strong>{{ $equipement->nome }}</strong> (ID: {{ $equipement->id }})</p>
                         <p>Responsável: {{ $equipement->user->name ?? 'N/D' }}</p>
-                        <p>Stock: {{ $equipement->stock }}</p>
+                        <p>Stock: {{ $equipement->stock }} no total, {{ $equipement->stockDisponivelAgora() }} livre(s) agora</p>
                         <p>Disponível? {{ $equipement->disponivel ? 'Sim' : 'Não' }}</p>
                         <a href="/equipamentos/{{ $equipement->id }}" class="button-link">Gerir</a>
                     </div>

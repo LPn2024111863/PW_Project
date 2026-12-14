@@ -45,11 +45,12 @@ class ReservationFlowTest extends TestCase
         $this->actingAs($user)->get("/equipamentos/{$eq1->id}")->assertSee("/equipamentos/{$eq1->id}/reservar");
         $this->actingAs($user)->get("/equipamentos/{$eq1->id}/reservar")->assertOk()->assertSee('Confirmar Reserva');
 
-        // first rental creates the reservation; stock hits 0 → unavailable
+        // first rental creates the reservation; the period is now full but the total stock doesn't change
         $this->actingAs($user)->post('/alugueres', $this->dados($eq1, 2))->assertRedirect('/reservas/ativa');
         $this->assertSame(1, Reservation::count());
-        $this->assertSame(0, $eq1->fresh()->stock);
-        $this->assertFalse((bool) $eq1->fresh()->disponivel);
+        $this->assertSame(2, $eq1->fresh()->stock);
+        $this->assertSame(0, $eq1->fresh()->stockDisponivelEntre(now()->addDay(), now()->addDays(3)));
+        $this->assertTrue((bool) $eq1->fresh()->disponivel);
 
         // over-stock rejected
         $this->actingAs($user)->post('/alugueres', $this->dados($eq2, 9))->assertSessionHas('msg');
@@ -63,11 +64,11 @@ class ReservationFlowTest extends TestCase
         $this->actingAs($user)->get('/reservas/ativa')->assertOk()
             ->assertSee($eq1->nome)->assertSee($eq2->nome)->assertSee('Cancelar reserva completa');
 
-        // cancel one rental restores stock
+        // cancel one rental frees the period
         $r1 = Rental::where('equipments_id_equipment', $eq1->id)->first();
-        $this->actingAs($user)->delete("/alugueres/{$r1->id}")->assertRedirect('/reservas/ativa');
+        $this->actingAs($user)->from('/reservas/ativa')->delete("/alugueres/{$r1->id}")->assertRedirect('/reservas/ativa');
         $this->assertSame(2, $eq1->fresh()->stock);
-        $this->assertTrue((bool) $eq1->fresh()->disponivel);
+        $this->assertSame(2, $eq1->fresh()->stockDisponivelEntre(now()->addDay(), now()->addDays(3)));
 
         // another client cannot touch it
         $other = $this->cliente();
@@ -136,7 +137,9 @@ class ReservationFlowTest extends TestCase
         $owner = $eq->user;
         $this->actingAs($user)->post('/alugueres', $this->dados($eq, 2));
         $rental = Rental::first();
-        $this->assertSame(1, $eq->fresh()->stock);
+        // only reserved, not picked up: nothing is occupied yet
+        $this->assertSame(3, $eq->fresh()->stock);
+        $this->assertSame(3, $eq->fresh()->stockDisponivelAgora());
 
         $this->actingAs($owner)->get('/dashboard')->assertOk()
             ->assertSee('Alugueres dos teus equipamentos')->assertSee($user->name);
@@ -149,16 +152,17 @@ class ReservationFlowTest extends TestCase
         $this->actingAs($owner)->patch("/alugueres/{$rental->id}/estado", ['estado' => 'Ativo'])->assertRedirect('/dashboard');
         $this->assertSame('Ativo', $rental->fresh()->estado());
         $this->assertFalse($rental->fresh()->isCancelable());
+        $this->assertSame(1, $eq->fresh()->stockDisponivelAgora());
 
-        // returned → stock back, reservation concluded, no longer active
+        // returned → units free again, reservation concluded, no longer active
         $this->actingAs($owner)->patch("/alugueres/{$rental->id}/estado", ['estado' => 'Devolvido']);
-        $this->assertSame(3, $eq->fresh()->stock);
+        $this->assertSame(3, $eq->fresh()->stockDisponivelAgora());
         $this->assertTrue((bool) Reservation::first()->concluded);
         $this->assertNull(Reservation::activeFor($user));
 
-        // undo the return → stock taken again, reservation reopened
+        // undo the return → units occupied again, reservation reopened
         $this->actingAs($owner)->patch("/alugueres/{$rental->id}/estado", ['estado' => 'Atrasado']);
-        $this->assertSame(1, $eq->fresh()->stock);
+        $this->assertSame(1, $eq->fresh()->stockDisponivelAgora());
         $this->assertFalse((bool) Reservation::first()->concluded);
     }
 }
