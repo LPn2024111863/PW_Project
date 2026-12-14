@@ -9,15 +9,18 @@
         <div class="catalog-grid">
             @foreach($equipements as $equipement)
                 <div class="equipment-card">
-                    <p>ID: {{$equipement->id}}</p>
-                    <p>Nome: {{$equipement->nome}}</p>
-                    <p>Descrição: {{$equipement->descricaoEquipamento}}</p>
-                    <a href="/equipamentos/{{$equipement->id}}" class="button-link">Ver mais informação</a>
+                    @if($equipement->imagem)
+                        <img src="{{ Storage::url($equipement->imagem) }}" alt="{{ $equipement->nome }}" class="equipment-img">
+                    @else
+                        <img src="{{ asset('images/placeholder-equipamento.jpeg') }}" alt="{{ $equipement->nome }}" class="equipment-img">
+                    @endif
+                    <p>ID: {{ $equipement->id }}</p>
+                    <p>Nome: {{ $equipement->nome }}</p>
+                    <p>Descrição: {{ $equipement->descricaoEquipamento }}</p>
+                    <a href="/equipamentos/{{ $equipement->id }}" class="button-link">Ver mais informação</a>
                 </div>
-
-          @endforeach
+            @endforeach
         </div>
     @endif
-
 
 @endsection
