@@ -102,21 +102,23 @@ class RentalController extends Controller
 
     public function destroy($id)
     {
-        $this->apenasClientes();
-
-        $rental = Rental::with(['reservation', 'equipmentReturn'])->findOrFail($id);
+        $rental = Rental::with(['equipment', 'reservation', 'equipmentReturn'])->findOrFail($id);
         $reservation = $rental->reservation;
+        $user = auth()->user();
 
-        if ($reservation->users_id_user !== auth()->id()) {
+        // O cliente cancela os seus alugueres e o responsável pode recusar os do seu equipamento
+        $ehDono = $user->papel === 'Cliente' && $reservation->users_id_user === $user->id;
+        $ehResponsavel = $user->papel === 'Responsável' && $rental->equipment->users_id_user === $user->id;
+        if (! $ehDono && ! $ehResponsavel && $user->papel !== 'Administrador') {
             abort(403, 'Não tens permissão para cancelar este aluguer.');
         }
 
         if ($reservation->concluded) {
-            return redirect('/reservas/ativa')->with('msg', 'Não é possível alterar uma reserva concluída.');
+            return redirect()->back()->with('msg', 'Não é possível alterar uma reserva concluída.');
         }
 
         if (! $rental->isCancelable()) {
-            return redirect('/reservas/ativa')
+            return redirect()->back()
                 ->with('msg', 'Não é possível cancelar um aluguer cujo equipamento já foi levantado.');
         }
 
@@ -136,7 +138,7 @@ class RentalController extends Controller
             ? 'Aluguer cancelado. A reserva ficou vazia e foi eliminada.'
             : 'Aluguer cancelado com sucesso!';
 
-        return redirect('/reservas/ativa')->with('msg', $msg);
+        return redirect()->back()->with('msg', $msg);
     }
 
     public function updateState(Request $request, $id)

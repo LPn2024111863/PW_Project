@@ -18,6 +18,18 @@
                     <p>Início: {{ $rental->dataInicio->format('d/m/Y') }}</p>
                     <p>Fim: {{ $rental->dataFim->format('d/m/Y') }}</p>
                     <p>Estado: {{ $rental->equipmentReturn->estado ?? 'Pendente' }}</p>
+                    @if($rental->estado() === 'Atrasado')
+                        <p style="color:red"><strong>Devolução atrasada!</strong></p>
+                    @endif
+
+                    @if($rental->equipmentReturn?->podeSerDevolvido())
+                        <form action="/devolucoes/{{ $rental->equipmentReturn->id }}/devolver" method="POST"
+                              onsubmit="return confirm('Devolver este equipamento?');">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit">Devolver equipamento</button>
+                        </form>
+                    @endif
 
                     @if($rental->isCancelable())
                         <form action="/alugueres/{{ $rental->id }}" method="POST"

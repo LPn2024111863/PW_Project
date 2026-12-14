@@ -13,7 +13,7 @@ class EquipmentReturn extends Model
 
     protected $table = 'returns';
 
-    public const ESTADOS = ['Pendente', 'Ativo', 'Devolvido', 'Atrasado'];
+    public const ESTADOS = ['Pendente', 'Ativo', 'Atrasado', 'Aguarda Confirmação', 'Devolvido'];
 
     protected function casts(): array
     {
@@ -25,5 +25,19 @@ class EquipmentReturn extends Model
     public function rental()
     {
         return $this->belongsTo(Rental::class, 'rentals_id_rental');
+    }
+
+    // Só pode ser devolvido um equipamento que já foi levantado e ainda está com o cliente
+    public function podeSerDevolvido(): bool
+    {
+        return in_array($this->estado, ['Ativo', 'Atrasado']);
+    }
+
+    // Alugueres levantados que já passaram da data de fim passam a Atrasado
+    public static function atualizarAtrasados(): void
+    {
+        static::where('estado', 'Ativo')
+            ->whereHas('rental', fn ($q) => $q->where('dataFim', '<', now()))
+            ->update(['estado' => 'Atrasado']);
     }
 }

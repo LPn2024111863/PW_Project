@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\EquipmentApiController;
+use App\Http\Controllers\Api\EquipmentReturnApiController;
 use App\Http\Controllers\Api\ReservationApiController;
 use App\Http\Controllers\Api\RentalApiController;
 use App\Http\Controllers\RentalController;
@@ -37,6 +38,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/alugueres', [RentalApiController::class, 'store']);
     Route::delete('/alugueres/{id}', [RentalApiController::class, 'destroy'])->whereNumber('id');
     Route::patch('/alugueres/{id}/estado', [RentalApiController::class, 'updateState'])->whereNumber('id');
+
+    /*DEVOLUÇÕES*/
+    Route::get('/devolucoes', [EquipmentReturnApiController::class, 'index']);
+    Route::patch('/devolucoes/{id}/devolver', [EquipmentReturnApiController::class, 'devolver'])->whereNumber('id');
+    Route::patch('/devolucoes/{id}/confirmar', [EquipmentReturnApiController::class, 'confirmar'])->whereNumber('id');
+    Route::patch('/devolucoes/{id}/rejeitar', [EquipmentReturnApiController::class, 'rejeitar'])->whereNumber('id');
 });
 
 

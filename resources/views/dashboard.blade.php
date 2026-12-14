@@ -39,17 +39,42 @@
                         <p>Quantidade: {{ $rental->quantidade }}</p>
                         <p>De {{ $rental->dataInicio->format('d/m/Y') }} a {{ $rental->dataFim->format('d/m/Y') }}</p>
                         <p>Estado atual: <strong>{{ $rental->estado() }}</strong></p>
-                        <form action="/alugueres/{{ $rental->id }}/estado" method="POST">
-                            @csrf
-                            @method('PATCH')
-                            <label for="estado-{{ $rental->id }}">Alterar estado:</label>
-                            <select id="estado-{{ $rental->id }}" name="estado">
-                                @foreach($estados as $estado)
-                                    <option value="{{ $estado }}" {{ $rental->estado() === $estado ? 'selected' : '' }}>{{ $estado }}</option>
-                                @endforeach
-                            </select>
-                            <button type="submit">Guardar</button>
-                        </form>
+
+                        {{-- Ação seguinte, conforme o estado do aluguer --}}
+                        @if($rental->estado() === 'Pendente')
+                            <form action="/alugueres/{{ $rental->id }}/estado" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="estado" value="Ativo">
+                                <button type="submit">Ativar (equipamento levantado)</button>
+                            </form>
+                            <form action="/alugueres/{{ $rental->id }}" method="POST"
+                                  onsubmit="return confirm('Recusar este aluguer? O stock volta ao equipamento.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit">Recusar aluguer</button>
+                            </form>
+                        @elseif($rental->estado() === 'Aguarda Confirmação')
+                            <p>Devolvido pelo cliente em {{ $rental->equipmentReturn->data_devolucao->format('d/m/Y H:i') }}</p>
+                            <form action="/devolucoes/{{ $rental->equipmentReturn->id }}/confirmar" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit">Marcar como devolvido</button>
+                            </form>
+                            <form action="/devolucoes/{{ $rental->equipmentReturn->id }}/rejeitar" method="POST"
+                                  onsubmit="return confirm('Rejeitar esta devolução? O equipamento continua com o cliente.');">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit">Rejeitar devolução</button>
+                            </form>
+                        @elseif($rental->estado() === 'Atrasado')
+                            <p style="color:red"><strong>Devolução atrasada! O cliente devia ter devolvido até {{ $rental->dataFim->format('d/m/Y') }}.</strong></p>
+                            <p>Contacto: {{ $rental->reservation->user->email ?? 'N/D' }}</p>
+                        @elseif($rental->estado() === 'Ativo')
+                            <p>A aguardar devolução do cliente.</p>
+                        @elseif($rental->estado() === 'Devolvido')
+                            <p>Devolvido em {{ $rental->equipmentReturn->data_devolucao->format('d/m/Y') }}</p>
+                        @endif
                     </div>
                 @endforeach
             </div>
@@ -130,6 +155,63 @@
         @else
             <p>Não tens nenhuma reserva ativa.</p>
             <a href="/equipamentos" class="button-link">Ver equipamentos</a>
+        @endif
+
+        <br>
+        <h3>Equipamentos por devolver</h3>
+        @if($porDevolver->isEmpty())
+            <p>Não tens equipamentos por devolver.</p>
+        @else
+            <div class="catalog-grid">
+                @foreach($porDevolver as $return)
+                    <div class="equipment-card">
+                        <p><strong>{{ $return->rental->equipment->nome ?? 'Equipamento removido' }}</strong></p>
+                        <p>Quantidade: {{ $return->rental->quantidade }}</p>
+                        @if($return->estado === 'Atrasado')
+                            <p style="color:red"><strong>Devolução atrasada! Devias ter devolvido até {{ $return->rental->dataFim->format('d/m/Y') }}.</strong></p>
+                        @else
+                            <p>Devolver até: {{ $return->rental->dataFim->format('d/m/Y') }}</p>
+                        @endif
+                        <form action="/devolucoes/{{ $return->id }}/devolver" method="POST"
+                              onsubmit="return confirm('Devolver este equipamento?');">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit">Devolver equipamento</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        @if($porConfirmar->isNotEmpty())
+            <br>
+            <h3>Devoluções a aguardar confirmação</h3>
+            <div class="catalog-grid">
+                @foreach($porConfirmar as $return)
+                    <div class="equipment-card">
+                        <p><strong>{{ $return->rental->equipment->nome ?? 'Equipamento removido' }}</strong></p>
+                        <p>Quantidade: {{ $return->rental->quantidade }}</p>
+                        <p>Devolvido em: {{ $return->data_devolucao->format('d/m/Y H:i') }}</p>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        <br>
+        <h3>Devoluções anteriores</h3>
+        @if($devolvidas->isEmpty())
+            <p>Ainda não tens devoluções concluídas.</p>
+        @else
+            <div class="catalog-grid">
+                @foreach($devolvidas as $return)
+                    <div class="equipment-card">
+                        <p><strong>{{ $return->rental->equipment->nome ?? 'Equipamento removido' }}</strong></p>
+                        <p>Quantidade: {{ $return->rental->quantidade }}</p>
+                        <p>Fim previsto: {{ $return->rental->dataFim->format('d/m/Y') }}</p>
+                        <p>Devolvido em: {{ $return->data_devolucao->format('d/m/Y') }}</p>
+                    </div>
+                @endforeach
+            </div>
         @endif
 
         <br>
