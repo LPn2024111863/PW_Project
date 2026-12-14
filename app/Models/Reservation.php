@@ -40,7 +40,7 @@ class Reservation extends Model
 
     public static function activeFor(User $user): ?self
     {
-        return static::where('users_id_user', $user->id)
+        return $user->reservations()
             ->where('concluded', false)
             ->latest('data_reserva')
             ->latest('id')

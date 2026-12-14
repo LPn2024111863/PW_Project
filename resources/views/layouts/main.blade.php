@@ -9,11 +9,11 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
-    <script src="/js/scripts.js"></script>
 </head>
 <body>
 <header>
     <ul class="topnav">
+        <li><a href="/">Página Inicial</a></li>
         <li><a href="/equipamentos">Equipamentos</a></li>
         <li><a href="/Contactos">Contactos</a></li>
 

@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\EquipmentApiController;
+use App\Http\Controllers\Api\ReservationApiController;
+use App\Http\Controllers\Api\RentalApiController;
+use App\Http\Controllers\RentalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
@@ -25,6 +27,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/equipamentos/{id}', [EquipmentApiController::class, 'update']);
     Route::patch('/equipamentos/{id}/estado', [EquipmentApiController::class, 'trocarEstado']);
     Route::delete('/equipamentos/{id}', [EquipmentApiController::class, 'destroy']);
+
+    Route::get('/reservas', [ReservationApiController::class, 'index']);
+    Route::get('/reservas/ativa', [ReservationApiController::class, 'active']);
+    Route::get('/reservas/{id}', [ReservationApiController::class, 'show'])->whereNumber('id');
+    Route::delete('/reservas/{id}', [ReservationApiController::class, 'destroy']);
+
+    Route::get('/equipamentos/{id}/reservar', [RentalApiController::class, 'create'])->whereNumber('id');
+    Route::post('/alugueres', [RentalApiController::class, 'store']);
+    Route::delete('/alugueres/{id}', [RentalApiController::class, 'destroy'])->whereNumber('id');
+    Route::patch('/alugueres/{id}/estado', [RentalApiController::class, 'updateState'])->whereNumber('id');
 });
 
 
