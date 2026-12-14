@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\EquipmentApiController;
 use App\Http\Controllers\Api\ReservationApiController;
+use App\Http\Controllers\Api\RentalApiController;
 use App\Http\Controllers\RentalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
