@@ -131,6 +131,9 @@ class RentalController extends Controller
                 return true;
             }
 
+            // Os alugueres que restam podem já estar todos devolvidos
+            $reservation->refreshConcluded();
+
             return false;
         });
 

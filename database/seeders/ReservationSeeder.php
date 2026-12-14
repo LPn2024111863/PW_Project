@@ -34,6 +34,9 @@ class ReservationSeeder extends Seeder
                         'rentals_id_rental' => $rental->id,
                     ]);
                 }
+
+                // A reserva fica concluída se todos os alugueres calharam como devolvidos
+                $reservation->refreshConcluded();
             }
         }
     }
