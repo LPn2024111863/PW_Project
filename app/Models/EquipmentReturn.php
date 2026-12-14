@@ -33,11 +33,11 @@ class EquipmentReturn extends Model
         return in_array($this->estado, ['Ativo', 'Atrasado']);
     }
 
-    // Alugueres levantados que já passaram da data de fim passam a Atrasado
+    // Alugueres levantados que já passaram da data de fim passam a Atrasado (o último dia ainda conta como dentro do prazo)
     public static function atualizarAtrasados(): void
     {
         static::where('estado', 'Ativo')
-            ->whereHas('rental', fn ($q) => $q->where('dataFim', '<', now()))
+            ->whereHas('rental', fn ($q) => $q->where('dataFim', '<', today()))
             ->update(['estado' => 'Atrasado']);
     }
 }

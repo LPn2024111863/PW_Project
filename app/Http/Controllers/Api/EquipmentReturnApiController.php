@@ -145,7 +145,7 @@ class EquipmentReturnApiController extends Controller
         }
 
         // O equipamento não foi recebido: volta a estar com o cliente
-        $return->estado = $return->rental->dataFim->isPast() ? 'Atrasado' : 'Ativo';
+        $return->estado = $return->rental->dataFim->lt(today()) ? 'Atrasado' : 'Ativo';
         $return->data_devolucao = $return->rental->dataFim;
         $return->save();
 
