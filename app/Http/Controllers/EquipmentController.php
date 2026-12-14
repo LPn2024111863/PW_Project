@@ -13,9 +13,34 @@ use Illuminate\Support\Facades\Storage;
 
 class EquipmentController extends Controller
 {
-    public function index(){
-        $equipements = Equipment::all();
-        return view('equipamentos', ['equipements' => $equipements]);
+    public function index(Request $request)
+    {
+        $equipements = Equipment::query()
+            ->when($request->filled('nome'), function ($query) use ($request) {
+                $query->where('nome', 'like', '%' . $request->nome . '%');
+            })
+            ->when($request->filled('fabricante'), function ($query) use ($request) {
+                $query->where('fabricante', $request->fabricante);
+            })
+            ->when($request->disponibilidade === 'disponiveis', function ($query) {
+                $query->where('disponivel', true)->where('stock', '>', 0);
+            })
+            ->when($request->disponibilidade === 'indisponiveis', function ($query) {
+                $query->where(function ($q) {
+                    $q->where('disponivel', false)->orWhere('stock', '<=', 0);
+                });
+            })
+            ->orderBy('nome')
+            ->get();
+
+        $fabricantes = Equipment::query()
+            ->whereNotNull('fabricante')
+            ->where('fabricante', '!=', '')
+            ->distinct()
+            ->orderBy('fabricante')
+            ->pluck('fabricante');
+
+        return view('equipamentos', compact('equipements', 'fabricantes'));
     }
 
     public function show($id){
