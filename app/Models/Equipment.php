@@ -12,6 +12,15 @@ class Equipment extends Model
 
     protected $table = 'equipments';
 
+    protected $fillable = [
+        'nome',
+        'fabricante',
+        'descricaoEquipamento',
+        'imagem',
+        'stock',
+        'disponivel',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class, 'users_id_user');

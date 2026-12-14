@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\EquipmentReturnController;
 use App\Http\Controllers\RentalController;
 use App\Http\Controllers\ReservationController;
 
@@ -50,11 +51,15 @@ Route::middleware([
     /*RESERVAS E ALUGUERES (CLIENTES)*/
     Route::get('/equipamentos/{id}/reservar', [RentalController::class, 'create']);
     Route::post('/alugueres', [RentalController::class, 'store']);
-    Route::delete('/alugueres/{id}', [RentalController::class, 'destroy']);
-    Route::patch('/alugueres/{id}/estado', [RentalController::class, 'updateState']);
+    Route::delete('/alugueres/{id}', [RentalController::class, 'destroy']);    Route::patch('/alugueres/{id}/estado', [RentalController::class, 'updateState']);
     Route::get('/reservas/ativa', [ReservationController::class, 'active']);
     Route::get('/reservas/{id}', [ReservationController::class, 'show'])->whereNumber('id');
     Route::delete('/reservas/{id}', [ReservationController::class, 'destroy']);
+
+    /*DEVOLUÇÕES*/
+    Route::patch('/devolucoes/{id}/devolver', [EquipmentReturnController::class, 'devolver']);
+    Route::patch('/devolucoes/{id}/confirmar', [EquipmentReturnController::class, 'confirmar']);
+    Route::patch('/devolucoes/{id}/rejeitar', [EquipmentReturnController::class, 'rejeitar']);
 });
 
 Route::get('/equipamentos/{id}', [EquipmentController::class, 'show']);

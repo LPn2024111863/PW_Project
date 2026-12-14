@@ -34,6 +34,14 @@
                         <p>{{ $rental->estado() === 'Devolvido' ? 'Devolvido em' : 'Devolução prevista' }}:
                             {{ $rental->equipmentReturn->data_devolucao->format('d/m/Y') }}</p>
                     @endif
+                    @if(auth()->id() === $reservation->users_id_user && $rental->equipmentReturn?->podeSerDevolvido())
+                        <form action="/devolucoes/{{ $rental->equipmentReturn->id }}/devolver" method="POST"
+                              onsubmit="return confirm('Devolver este equipamento?');">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit">Devolver equipamento</button>
+                        </form>
+                    @endif
                     @if($rental->equipment)
                         <a href="/equipamentos/{{ $rental->equipment->id }}" class="button-link">Ver equipamento</a>
                     @endif
