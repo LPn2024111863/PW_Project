@@ -5,12 +5,10 @@ use App\Http\Controllers\Api\EquipmentApiController;
 use App\Http\Controllers\Api\EquipmentReturnApiController;
 use App\Http\Controllers\Api\ReservationApiController;
 use App\Http\Controllers\Api\RentalApiController;
+use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\RentalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
 
 /*AUTENTICAÇÃO*/
 
@@ -44,6 +42,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/devolucoes/{id}/devolver', [EquipmentReturnApiController::class, 'devolver'])->whereNumber('id');
     Route::patch('/devolucoes/{id}/confirmar', [EquipmentReturnApiController::class, 'confirmar'])->whereNumber('id');
     Route::patch('/devolucoes/{id}/rejeitar', [EquipmentReturnApiController::class, 'rejeitar'])->whereNumber('id');
+
+    /*UTILIZADORES*/
+    Route::get('/utilizadores', [UserApiController::class, 'index']);
+    Route::get('/utilizadores/{id}', [UserApiController::class, 'show'])->whereNumber('id');
+    Route::post('/utilizadores', [UserApiController::class, 'store']);
+    Route::put('/utilizadores/{id}', [UserApiController::class, 'update'])->whereNumber('id');
+    Route::delete('/utilizadores/{id}', [UserApiController::class, 'destroy'])->whereNumber('id');
 });
 
 
